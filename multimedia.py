@@ -375,32 +375,76 @@
 
 
 
+# import cv2
+
+# def RLE_encode(data) :
+#     encoded = ""
+#     prev_pixel = ""
+#     count = 1
+
+#     if len(data) == 0 :
+#         return ''
+
+#     for pixel in data :
+#         if prev_pixel != pixel :
+#             if prev_pixel != "" :
+#                 encoded += str(count) + '(' + str(prev_pixel) + ')'
+#                 count = 1
+#             prev_pixel = pixel
+#         else:
+#             count += 1
+
+#     encoded += str(count) + '(' + str(prev_pixel) + ')'
+#     return encoded
+
+
+# input_path = r'D:\Python\images.jfif'
+# image = cv2.imread(input_path, cv2.IMREAD_GRAYSCALE)
+
+# data = image.flatten()
+
+# print(RLE_encode(data))
+
+
+
+
+
+
+
+
+
+
+
 import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import local_binary_pattern
 
-def RLE_encode(data) :
-    encoded = ""
-    prev_pixel = ""
-    count = 1
+image_path = 'image.jfif'
+image = cv2.imread(image_path , cv2.IMREAD_GRAYSCALE)
 
-    if len(data) == 0 :
-        return ''
+radius = 1
+n_points = 8 * radius
 
-    for pixel in data :
-        if prev_pixel != pixel :
-            if prev_pixel != "" :
-                encoded += str(count) + '(' + str(prev_pixel) + ')'
-                count = 1
-            prev_pixel = pixel
-        else:
-            count += 1
+lbp = local_binary_pattern(image, n_points, radius , method='uniform')
 
-    encoded += str(count) + '(' + str(prev_pixel) + ')'
-    return encoded
+lbp_hist , _ = np.histogram(lbp.ravel() , bins=np.arange(0 , n_points+3))
 
+lbp_hist = lbp_hist.astype(float)
+lbp_hist /= (lbp_hist.sum() + 1e-6)
 
-input_path = r'D:\Python\images.jfif'
-image = cv2.imread(input_path, cv2.IMREAD_GRAYSCALE)
+axes = plt.subplot(1 , 3 , figsize = (12 , 6))
 
-data = image.flatten()
+axes[0].imshow(image , cmap='gray')
+axes[0].set_title('Original Image')
+axes[0].axis('off')
 
-print(RLE_encode(data))
+axes[1].imshow(lbp , cmap='gray')
+axes[1].set_title('LBP Image')
+axes[1].axis('off')
+
+axes[2].bar(np.arange(n_points) , lbp_hist , color = 'blue')
+axes[2].set_title('LBP Histogram')
+axes[2].set_xlabel('LBP Prototype')
+axes[2].set_ylabel('% of Pixels')
+plt.show()
